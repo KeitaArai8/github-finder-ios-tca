@@ -31,19 +31,6 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      # シミュレータの起動には時間がかかるため、パッケージ解決とビルドの裏で先に始めておく。
-      # `simctl boot` は起動の完了を待たずに戻る。完了は Unit Test の直前で待つ。
-      - name: Start booting Simulator
-        run: |
-          UDID=$(xcrun simctl list devices available --json | jq -r '
-            [.devices | to_entries[]
-              | (.key | capture("iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)")) as $os
-              | .value[] | select(.name == "iPhone 17")
-              | {udid, os: [($os.major | tonumber), ($os.minor | tonumber)]}]
-            | max_by(.os).udid')
-          xcrun simctl boot "$UDID"
-          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
-
       - name: Resolve Swift Packages
         run: xcodebuild -resolvePackageDependencies -project GitHubFinder.xcodeproj -scheme GitHubFinder -derivedDataPath DerivedData
 
@@ -58,27 +45,20 @@ jobs:
             -project GitHubFinder.xcodeproj \
             -scheme GitHubFinder \
             -skipMacroValidation \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -derivedDataPath DerivedData \
             -resultBundlePath BuildResults.xcresult \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= | xcbeautify
 
-      - name: Wait for Simulator
-        run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-
-      # -parallel-testing-worker-count 1: 指定しないと、xcodebuild は起動済みのシミュレータを使わず、
-      # 複製を作って起動し直すため、テスト開始まで数分待たされる。
-      # -parallel-testing-enabled NO でも複製は作られないが、Swift Testing の並列実行まで止まる。
       - name: Unit Test
         run: |
           set -o pipefail
           xcodebuild test-without-building \
             -project GitHubFinder.xcodeproj \
             -scheme GitHubFinder \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -derivedDataPath DerivedData \
             -only-testing:GitHubFinderTests \
-            -parallel-testing-worker-count 1 \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= | xcbeautify
 
