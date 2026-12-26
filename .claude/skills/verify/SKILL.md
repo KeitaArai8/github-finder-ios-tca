@@ -59,16 +59,23 @@ xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
 ## 3. ユニットテストを実行する
 
 ```bash
+RESULT="$PWD/DerivedData/Verify.xcresult"
+rm -rf "$RESULT"
+
 xcodebuild test -quiet \
   -project GitHubFinder.xcodeproj -scheme GitHubFinder \
   -destination "platform=iOS Simulator,name=GitHubFinder Verify" \
   -derivedDataPath DerivedData \
   -onlyUsePackageVersionsFromResolvedFile -skipMacroValidation \
   -only-testing:GitHubFinderTests -parallel-testing-worker-count 1 \
+  -resultBundlePath "$RESULT" \
   CODE_SIGN_IDENTITY=-
+
+xcrun xcresulttool get test-results summary --path "$RESULT"
 ```
 
-`-parallel-testing-worker-count 1` は、シミュレータの複製を作らせないための指定。
+- `-parallel-testing-worker-count 1`: シミュレータの複製を作らせないための指定。
+- `-quiet` を付けると件数が出ないため、合否と件数は、最後のコマンドが出す `result`、`passedTests`、`failedTests` で確かめる。
 
 ## 4. 報告する
 
