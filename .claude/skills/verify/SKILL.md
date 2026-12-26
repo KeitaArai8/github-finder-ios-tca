@@ -34,7 +34,7 @@ xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
 - **専用シミュレータだけを使う**: ほかのシミュレータには別のアプリやデータが入っていることがある。
 - **`AppleKeyboards`**: 日本語キーボードのままだと、入力した英字の検索語がかなに変換される。
 - **`-onlyUsePackageVersionsFromResolvedFile`**: 付けないと、`Package.resolved` の依存バージョンが書き換わることがある。
-- **`uninstall`**: 前回のお気に入りと検索履歴を消す。残っていると、下の表の操作の結果が変わる。
+- **`uninstall`**: 前回のお気に入りと検索履歴を消す。残っていると、下の表の操作の結果が変わる。専用シミュレータのデータは確認用なので、ほかのセッションが使用中でなければ消してよい。
 - **`-hasCompletedTutorial YES`**: 初回チュートリアルを飛ばす。チュートリアルを変更したときは、この引数なしで起動する。
 - **`-AppleLanguages "(ja)"`**: 下の表の文言と画面の表示をそろえる。
 
