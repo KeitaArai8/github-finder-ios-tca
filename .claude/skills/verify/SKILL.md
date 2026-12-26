@@ -25,6 +25,7 @@ xcodebuild build -quiet \
   -onlyUsePackageVersionsFromResolvedFile -skipMacroValidation \
   CODE_SIGN_IDENTITY=-
 
+xcrun simctl uninstall "$SIM" com.k-arai.GitHubFinder
 xcrun simctl install "$SIM" DerivedData/Build/Products/Debug-iphonesimulator/GitHubFinder.app
 xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
   -hasCompletedTutorial YES -AppleLanguages "(ja)"
@@ -33,7 +34,8 @@ xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
 - **専用シミュレータだけを使う**: ほかのシミュレータには別のアプリやデータが入っていることがある。
 - **`AppleKeyboards`**: 日本語キーボードのままだと、入力した英字の検索語がかなに変換される。
 - **`-onlyUsePackageVersionsFromResolvedFile`**: 付けないと、`Package.resolved` の依存バージョンが書き換わることがある。
-- **`-hasCompletedTutorial YES`**: 初回チュートリアルを飛ばす。チュートリアルを変更したときは、`xcrun simctl uninstall` でアプリを消してから、この引数なしで起動する。
+- **`uninstall`**: 前回のお気に入りと検索履歴を消す。残っていると、下の表の操作の結果が変わる。
+- **`-hasCompletedTutorial YES`**: 初回チュートリアルを飛ばす。チュートリアルを変更したときは、この引数なしで起動する。
 - **`-AppleLanguages "(ja)"`**: 下の表の文言と画面の表示をそろえる。
 
 ## 2. 画面を操作する
@@ -59,8 +61,8 @@ xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
 ## 3. ユニットテストを実行する
 
 ```bash
-RESULT="$PWD/DerivedData/Verify.xcresult"
-rm -rf "$RESULT"
+RESULT="$(mktemp -d)/Verify.xcresult"
+STATUS=0
 
 xcodebuild test -quiet \
   -project GitHubFinder.xcodeproj -scheme GitHubFinder \
@@ -69,13 +71,14 @@ xcodebuild test -quiet \
   -onlyUsePackageVersionsFromResolvedFile -skipMacroValidation \
   -only-testing:GitHubFinderTests -parallel-testing-worker-count 1 \
   -resultBundlePath "$RESULT" \
-  CODE_SIGN_IDENTITY=-
+  CODE_SIGN_IDENTITY=- || STATUS=$?
 
 xcrun xcresulttool get test-results summary --path "$RESULT"
+(exit $STATUS)
 ```
 
 - `-parallel-testing-worker-count 1`: シミュレータの複製を作らせないための指定。
-- `-quiet` を付けると件数が出ないため、合否と件数は、最後のコマンドが出す `result`、`passedTests`、`failedTests` で確かめる。
+- `-quiet` を付けると件数が出ないため、合否と件数は、`xcresulttool` が出す `result`、`passedTests`、`failedTests` で確かめる。
 
 ## 4. 報告する
 
