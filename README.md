@@ -354,6 +354,14 @@ GitHubFinderApp
 | 2. お気に入りボタン | モックハートタップで次へ |
 | 3. お気に入りタブ | モックタブタップで完了 |
 
+### やらないこと
+
+学習用サンプルとして範囲を絞るため、次の機能は作りません。
+
+- GitHub へのログインと、認証が必要な API の利用
+- お気に入りや検索履歴の、サーバーへの保存と端末間の同期
+- 利用状況の解析と、広告の表示
+
 ## セキュリティ
 
 | 項目 | 対応 |
@@ -361,7 +369,7 @@ GitHubFinderApp
 | ATS | デフォルト有効（HTTPS 強制） |
 | URL 構築 | `URLComponents` で path を自動 percent-encode（[GitHubURL.swift](Packages/GitHubFinderKit/Sources/GitHubFinderDesignSystem/GitHubURL.swift)） |
 | App Group | メインアプリ・Widget 両方で `group.com.example.GitHubFinder` を設定 |
-| データ保護 | 公開リポジトリ情報のみ保存。認証情報なし |
+| データ保護 | 公開リポジトリの情報、検索履歴、チュートリアルの表示済みフラグを端末内に保存。認証情報なし |
 | SQL インジェクション | SwiftData Predicate（`#Predicate` マクロ）で型安全 |
 
 ## テスト
@@ -413,6 +421,10 @@ Widget Extension は `GitHubFinderKit` パッケージの `GitHubFinderData` / `
 - 文言は各パッケージ target と Widget がそれぞれ `Localizable.xcstrings` を持ち（`Text(..., bundle: #bundle)` で参照）、App 側のカタログは App ターゲットのコードで使う文字列だけを持つ。
 
 GitHub API は認証なし（Rate Limit: 10 req/min）で動作します。
+
+## Claude Code での開発
+
+構成と日々の流れは [docs/claude-code.md](./docs/claude-code.md) を参照してください。
 
 ## 命名規則
 
