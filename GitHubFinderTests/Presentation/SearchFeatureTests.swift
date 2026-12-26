@@ -678,6 +678,81 @@ struct SearchFeatureTests {
         await store.finish()
     }
 
+    @Test("次ページに表示中のリポジトリが含まれていても、一覧に重複して追加されない")
+    func loadMoreSkipsRepositoriesAlreadyDisplayed() async {
+        // Arrange: ID 1・2 の1ページ目を表示中。2ページ目に、表示中の ID 2 と新しい ID 3 を返す検索クライアント
+        let page1Repositories = [TestData.makeRepository(id: 1), TestData.makeRepository(id: 2)]
+        let newRepository = TestData.makeRepository(id: 3)
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "test"
+        state.lastSearchedQuery = "test"
+        state.items = page1Repositories
+        state.hasNextPage = true
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.searchClient.search = { _, _ in
+                TestData.makeSearchResult(items: [TestData.makeRepository(id: 2), newRepository], hasNextPage: false)
+            }
+        }
+
+        // Act: 末尾の行が表示される
+        await store.send(.view(.rowAppeared(id: 2))) {
+            $0.isLoadingMore = true
+        }
+
+        // Assert: ID 2 は元の位置に 1 つだけ残り、ID 3 だけが追加される
+        await store.receive(\.internal.loadMoreResponse) {
+            $0.isLoadingMore = false
+            $0.currentPage = 2
+            $0.items = page1Repositories + [newRepository]
+            $0.hasNextPage = false
+        }
+        await store.finish()
+    }
+
+    @Test("次ページの全件が表示中のリポジトリでも、その次のページを読み込める")
+    func loadMoreContinuesAfterFullyDuplicatedPage() async {
+        // Arrange: ID 1 の1ページ目を表示中。2ページ目は表示中の ID 1 だけ、3ページ目は新しい ID 2 を返す検索クライアント
+        let page1Repository = TestData.makeRepository(id: 1)
+        let page3Repository = TestData.makeRepository(id: 2)
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "test"
+        state.lastSearchedQuery = "test"
+        state.items = [page1Repository]
+        state.hasNextPage = true
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.searchClient.search = { _, page in
+                page == 2
+                    ? TestData.makeSearchResult(items: [page1Repository], hasNextPage: true)
+                    : TestData.makeSearchResult(items: [page3Repository], hasNextPage: false)
+            }
+        }
+
+        // Act: 末尾の行が表示されて全件が重複した2ページ目を読み込んだあと、末尾の行がもう一度表示される
+        await store.send(.view(.rowAppeared(id: 1))) {
+            $0.isLoadingMore = true
+        }
+        await store.receive(\.internal.loadMoreResponse) {
+            $0.isLoadingMore = false
+            $0.currentPage = 2
+        }
+        await store.send(.view(.rowAppeared(id: 1))) {
+            $0.isLoadingMore = true
+        }
+
+        // Assert: 3ページ目のリポジトリが追加される
+        await store.receive(\.internal.loadMoreResponse) {
+            $0.isLoadingMore = false
+            $0.currentPage = 3
+            $0.items = [page1Repository, page3Repository]
+            $0.hasNextPage = false
+        }
+        await store.finish()
+    }
+
     @Test("次ページが無い場合は末尾の行が表示されても何もしない")
     func rowAppearedDoesNothingWhenNoNextPage() async {
         // Arrange: 次ページなしの検索結果を表示中（検索クライアントは未設定＝呼ばれたらテスト失敗）
