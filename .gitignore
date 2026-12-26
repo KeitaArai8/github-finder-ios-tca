@@ -39,4 +39,4 @@ iOSInjectionProject/
 *.mobileprovision
 *.cer
 .env
-.env.local
+.env.*
