@@ -788,6 +788,49 @@ struct SearchFeatureTests {
         await store.finish()
     }
 
+    @Test("検索中に検索語の前後の空白だけが変わっても、実行中の検索がそのまま続く")
+    func surroundingWhitespaceKeepsInFlightSearch() async {
+        // Arrange: ゲートを開くまで結果を返さない検索クライアント（呼び出し引数を記録する）。"swift" の検索が実行中
+        let repository = TestData.makeRepository(id: 1)
+        let clock = TestClock()
+        let searchCalls = LockIsolated<[SearchCall]>([])
+        let searchGate = EffectGate()
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "swift"
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.searchClient.search = { query, page in
+                searchCalls.withValue { $0.append(SearchCall(query: query, page: page)) }
+                await searchGate.wait()
+                return TestData.makeSearchResult(items: [repository])
+            }
+            $0.favoriteClient.refresh = { [] }
+            $0.searchHistoryClient.add = { [$0] }
+        }
+        await store.send(.view(.refreshPulled)) {
+            $0.isSearching = true
+            $0.lastSearchedQuery = "swift"
+        }
+
+        // Act: 末尾に空白を足して debounce の 500ms が経過したあと、検索結果が返る
+        await store.send(.view(.binding(.set(\.searchQuery, "swift ")))) {
+            $0.searchQuery = "swift "
+        }
+        await clock.advance(by: .milliseconds(500))
+        searchGate.open()
+
+        // Assert: 検索はやり直されず、最初の検索の結果が表示される
+        await store.receive(\.internal.searchResponse) {
+            $0.items = [repository]
+            $0.history = ["swift"]
+            $0.isSearching = false
+        }
+        #expect(searchCalls.value == [SearchCall(query: "swift", page: 1)])
+        await store.finish()
+    }
+
     @Test("検索語の末尾に空白があっても、次ページは空白を除いた検索語で読み込まれる")
     func loadMoreTrimsSurroundingWhitespace() async {
         // Arrange: "swift" の1ページ目を表示中に末尾へ空白を足した状態。2ページ目の結果を返す検索クライアント（呼び出し引数を記録する）

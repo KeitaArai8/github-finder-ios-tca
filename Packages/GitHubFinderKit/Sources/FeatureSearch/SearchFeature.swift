@@ -266,8 +266,10 @@ public struct SearchFeature: Sendable {
 
     /// 検索バーの入力が変わったときの処理。空クエリは即リセットし、それ以外は 500ms の無入力を待つ（debounce）
     private func searchQueryChanged(_ state: inout State) -> Effect<Action> {
-        // 入力の変化は実行中の検索をキャンセルする。完了しなかった検索は「検索済み」にしない
         if state.isSearching {
+            // 前後の空白だけの変化なら、実行中の検索をそのまま続ける
+            guard state.trimmedSearchQuery != state.lastSearchedQuery else { return .none }
+            // それ以外の変化は実行中の検索をキャンセルする。完了しなかった検索は「検索済み」にしない
             state.lastSearchedQuery = nil
         }
         guard !state.isSearchQueryBlank else {
