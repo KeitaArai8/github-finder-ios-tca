@@ -93,8 +93,3 @@ sources:
     type: web_doc
     noise_filter:
       keywords: [Xcode, Simulator, "iOS 2", "default", Announcements, deprecat]
-
-# Issue 出力用の repo 設定。
-# `git remote get-url origin` から自動検出するが、上書きしたい場合はここで指定。
-repo_override:
-  github: null   # null なら git remote から自動検出 (推奨)
