@@ -1,17 +1,10 @@
 # iOS defacto reference sources for github-finder-ios-tca.
 #
-# type:
-#   web_doc          - Web ドキュメント。WebFetch で内容差分検出
-#   github_releases  - GitHub Releases。`gh api repos/{owner}/{repo}/releases/latest` で latest tag 検出
-#   github_commits   - 任意ブランチの commits。`gh api repos/{owner}/{repo}/commits` で latest SHA 検出
+# 各項目の使い方は SKILL.md にある。
 #
 # URL 方針:
 #   developer.apple.com/documentation/... の HTML は JS レンダリングで WebFetch がタイトルしか返さない。
 #   /tutorials/data/documentation/... の `.json` (HTML パスと 1:1 対応) は素の JSON で読めるので、そちらを使う。
-#
-# noise_filter.keywords:
-#   検出対象として注目するキーワード。空配列なら全変化を報告。
-#   特定キーワードを含む section の変化のみ Issue 化することでノイズを削減する。
 
 sources:
   # ===== Apple 公式 ドキュメント (JSON endpoint) =====
