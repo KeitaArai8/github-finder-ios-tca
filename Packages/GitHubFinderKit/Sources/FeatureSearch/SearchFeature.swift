@@ -231,7 +231,9 @@ public struct SearchFeature: Sendable {
             case .internal(.loadMoreResponse(let result, let page)):
                 state.isLoadingMore = false
                 state.currentPage = page
-                state.items.append(contentsOf: result.items)
+                // ページ取得の間に検索順位が変わると、表示中のリポジトリが次ページにも含まれる
+                let displayedIDs = Set(state.items.map(\.id))
+                state.items.append(contentsOf: result.items.filter { !displayedIDs.contains($0.id) })
                 state.hasNextPage = result.hasNextPage
                 return .none
 
