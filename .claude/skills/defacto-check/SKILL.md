@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 | 引数 | 動作 |
 |---|---|
-| `--dry-run` | Issue を作らず、同じ内容を画面に出す。`state.json` も更新しない |
+| `--dry-run` | Issue を作らず、同じ内容を画面に出す。`state.json` には、まだ記録のない source だけを書く |
 | `--source=<id>` | その 1 件だけを調べる |
 
 ## 1. 準備する
@@ -23,9 +23,9 @@ disable-model-invocation: true
 
 | `type` | 調べ方 | 記録する `signature` |
 |---|---|---|
-| `web_doc` | WebFetch で読み、前回の `summary` と比べる | なし（`summary` に 200 字以内の要約を残す） |
-| `github_releases` | `gh api repos/<repo>/releases/latest` のタグを比べる | `release:<tag>` |
-| `github_commits` | `gh api "repos/<repo>/commits?sha=<branch>&since=<last_checked>"` で、前回以降のコミットを読む | `commit:<sha>` |
+| `web_doc` | WebFetch で、`noise_filter.keywords` に当てはまる項目（API 名、見出し、バージョンなど）を抜き出し、前回の `items` と比べる | なし（抜き出した項目を `items` に残す） |
+| `github_releases` | `gh api "repos/<repo>/releases?per_page=100"` で、前回のタグより新しいリリースをすべて読む | `release:<最新の tag>` |
+| `github_commits` | `gh api --paginate "repos/<repo>/commits?sha=<branch>&since=<last_checked>&per_page=100"` で、前回以降のコミットをすべて読む | `commit:<最新の sha>` |
 
 - 報告するのは、`noise_filter.keywords` のどれかに当てはまる変更だけにする。空なら、すべて報告する。
 - 前回の記録がない source は、今の状態を記録するだけで報告しない。比べる相手がなく、既存の内容がすべて変更に見えるため。
@@ -69,7 +69,7 @@ disable-model-invocation: true
 調べ終えた source ごとに、`state.json` を次の形で更新する。Issue の作成に失敗した source は更新しない。次の実行でもう一度見つけるため。
 
 ```json
-{ "<source-id>": { "last_checked": "<ISO 8601>", "signature": "<上の表の値>", "summary": "<要約>" } }
+{ "<source-id>": { "last_checked": "<ISO 8601>", "signature": "<上の表の値>", "items": ["<web_doc で抜き出した項目>"] } }
 ```
 
 最後に、調べた件数、作った Issue の URL、`info` の変更、エラーになった source を報告する。
