@@ -24,6 +24,7 @@
 - GitHub の **公開 Search API** を認証なしで利用
 - 氏名やメールアドレスなどの個人情報は扱いません
 - お気に入り情報（公開リポジトリのメタデータのみ）を SwiftData でローカル保存
+- 検索履歴を UserDefaults でローカル保存
 - App Group 経由で Widget Extension とデータを共有（端末内のみ）
 
 ## Threat Model
