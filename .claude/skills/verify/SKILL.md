@@ -11,6 +11,8 @@ description: GitHubFinder を専用シミュレータでビルド・起動し、
 
 リポジトリ直下で実行する。
 
+専用シミュレータがすでにあるときは、先にシミュレータ操作ツールで接続する。ほかのセッションが使用中と表示されたら、以降の手順に出てくる `GitHubFinder Verify` をすべて `GitHubFinder Verify 2` に変えて実行する。同じシミュレータで進めると、`uninstall` が相手の確認を壊すため。
+
 ```bash
 set -e
 SIM="GitHubFinder Verify"
@@ -34,7 +36,7 @@ xcrun simctl launch --terminate-running-process "$SIM" com.k-arai.GitHubFinder \
 - **専用シミュレータだけを使う**: ほかのシミュレータには別のアプリやデータが入っていることがある。
 - **`AppleKeyboards`**: 日本語キーボードのままだと、入力した英字の検索語がかなに変換される。
 - **`-onlyUsePackageVersionsFromResolvedFile`**: 付けないと、`Package.resolved` の依存バージョンが書き換わることがある。
-- **`uninstall`**: 前回のお気に入りと検索履歴を消す。残っていると、下の表の操作の結果が変わる。
+- **`uninstall`**: 前回のお気に入りと検索履歴を消す。残っていると、下の表の操作の結果が変わる。専用シミュレータのデータは確認用なので、消してよい。
 - **`-hasCompletedTutorial YES`**: 初回チュートリアルを飛ばす。チュートリアルを変更したときは、この引数なしで起動する。
 - **`-AppleLanguages "(ja)"`**: 下の表の文言と画面の表示をそろえる。
 
