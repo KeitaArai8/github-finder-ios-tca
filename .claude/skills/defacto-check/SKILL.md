@@ -66,7 +66,7 @@ disable-model-invocation: true
 
 ## 5. 記録して報告する
 
-調べ終えた source ごとに、`state.json` を次の形で更新する。Issue の作成に失敗した source は更新しない。次の実行でもう一度見つけるため。
+調べ終えた source ごとに、`state.json` を次の形で更新する（`--dry-run` では、まだ記録のない source だけ）。Issue の作成に失敗した source は更新しない。次の実行でもう一度見つけるため。
 
 ```json
 { "<source-id>": { "last_checked": "<ISO 8601>", "signature": "<上の表の値>", "items": ["<web_doc で抜き出した項目>"] } }
