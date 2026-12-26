@@ -715,6 +715,115 @@ struct SearchFeatureTests {
         await store.finish()
     }
 
+    // MARK: - 検索語の前後の空白
+
+    @Test("検索結果の表示中に検索語の前後へ空白を足しても再検索されない", arguments: ["swift ", " swift", "　swift　"])
+    func addingSurroundingWhitespaceKeepsResults(paddedQuery: String) async {
+        // Arrange: "swift" で検索済みのloaded状態（検索クライアントは未設定＝呼ばれたらテスト失敗）
+        let repository = TestData.makeRepository(id: 1)
+        let clock = TestClock()
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "swift"
+        state.lastSearchedQuery = "swift"
+        state.items = [repository]
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+        }
+
+        // Act: 検索語の前後に空白を足し、debounce の 500ms が経過する
+        await store.send(.view(.binding(.set(\.searchQuery, paddedQuery)))) {
+            $0.searchQuery = paddedQuery
+        }
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.internal.debounceCompleted)
+
+        // Assert: 検索は実行されず、一覧がそのまま残る
+        #expect(store.state.viewState == .loaded([RepositoryDisplayItem(repository: repository, isFavorite: false)]))
+        await store.finish()
+    }
+
+    @Test("空白付きの検索語は空白を除いて検索され、空白を消しても再検索されない")
+    func removingSurroundingWhitespaceKeepsResults() async {
+        // Arrange: 検索結果1件を返す検索クライアント（呼び出し引数を記録する）
+        let repository = TestData.makeRepository(id: 1)
+        let clock = TestClock()
+        let searchCalls = LockIsolated<[SearchCall]>([])
+        let store = TestStore(initialState: SearchFeature.State(favorites: Shared(value: []))) {
+            SearchFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.searchClient.search = { query, page in
+                searchCalls.withValue { $0.append(SearchCall(query: query, page: page)) }
+                return TestData.makeSearchResult(items: [repository])
+            }
+            $0.favoriteClient.refresh = { [] }
+            $0.searchHistoryClient.add = { [$0] }
+        }
+
+        // Act: 末尾に空白のある検索語で検索し、結果が出たあとに空白を消して 500ms 待つ
+        await store.send(.view(.binding(.set(\.searchQuery, "swift ")))) {
+            $0.searchQuery = "swift "
+        }
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.internal.debounceCompleted) {
+            $0.isSearching = true
+            $0.lastSearchedQuery = "swift"
+        }
+        await store.receive(\.internal.searchResponse) {
+            $0.items = [repository]
+            $0.history = ["swift"]
+            $0.isSearching = false
+        }
+        await store.send(.view(.binding(.set(\.searchQuery, "swift")))) {
+            $0.searchQuery = "swift"
+        }
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.internal.debounceCompleted)
+
+        // Assert: 検索は空白を除いた "swift" の 1 回だけで、一覧がそのまま残る
+        #expect(searchCalls.value == [SearchCall(query: "swift", page: 1)])
+        #expect(store.state.viewState == .loaded([RepositoryDisplayItem(repository: repository, isFavorite: false)]))
+        await store.finish()
+    }
+
+    @Test("検索語の末尾に空白があっても、次ページは空白を除いた検索語で読み込まれる")
+    func loadMoreTrimsSurroundingWhitespace() async {
+        // Arrange: "swift" の1ページ目を表示中に末尾へ空白を足した状態。2ページ目の結果を返す検索クライアント（呼び出し引数を記録する）
+        let page1Repository = TestData.makeRepository(id: 1)
+        let page2Repository = TestData.makeRepository(id: 2)
+        let searchCalls = LockIsolated<[SearchCall]>([])
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "swift "
+        state.lastSearchedQuery = "swift"
+        state.items = [page1Repository]
+        state.hasNextPage = true
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.searchClient.search = { query, page in
+                searchCalls.withValue { $0.append(SearchCall(query: query, page: page)) }
+                return TestData.makeSearchResult(items: [page2Repository], hasNextPage: false)
+            }
+        }
+
+        // Act: 末尾の行が表示される
+        await store.send(.view(.rowAppeared(id: 1))) {
+            $0.isLoadingMore = true
+        }
+        await store.receive(\.internal.loadMoreResponse) {
+            $0.isLoadingMore = false
+            $0.currentPage = 2
+            $0.items = [page1Repository, page2Repository]
+            $0.hasNextPage = false
+        }
+
+        // Assert: 1 ページ目と同じ "swift" の 2 ページ目が検索されている
+        #expect(searchCalls.value == [SearchCall(query: "swift", page: 2)])
+        await store.finish()
+    }
+
     // MARK: - リフレッシュ
 
     @Test("引っ張って更新で再検索が実行され結果が更新される")
