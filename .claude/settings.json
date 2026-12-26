@@ -6,6 +6,8 @@
       "Read(**/.env.*)",
       "Read(**/*.pem)",
       "Read(**/*.p12)",
+      "Read(**/*.p8)",
+      "Read(**/*.key)",
       "Read(**/*.cer)",
       "Read(**/*.mobileprovision)"
     ]
