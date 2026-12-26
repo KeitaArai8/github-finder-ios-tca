@@ -153,10 +153,12 @@ public struct SearchFeature: Sendable {
                 // 末尾 3 件のいずれかが表示されたら次ページを読み込む
                 guard state.items.suffix(3).contains(where: { $0.id == id }),
                       state.hasNextPage,
-                      !state.isLoadingMore
+                      !state.isLoadingMore,
+                      // 入力欄の値は書き換え中のことがあるので、表示中の一覧を取得したクエリを使う
+                      let query = state.lastSearchedQuery
                 else { return .none }
                 state.isLoadingMore = true
-                return .run { [query = state.trimmedSearchQuery, page = state.currentPage + 1] send in
+                return .run { [page = state.currentPage + 1] send in
                     do {
                         let result = try await searchClient.search(query, page)
                         await send(.internal(.loadMoreResponse(result, page: page)))
