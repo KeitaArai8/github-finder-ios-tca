@@ -4,7 +4,7 @@ GitHubのリポジトリをキーワードで検索し、お気に入りに保�
 
 ### TCA のバージョンについて
 
-- TCA 2.0 は未リリースのため、**1.26.2** を使い、2.0 で廃止される API を警告にするパッケージ trait `ComposableArchitecture2Deprecations` を有効にしています（[`Package.swift`](Packages/GitHubFinderKit/Package.swift)）。
+- TCA 2.0 は未リリースのため、**1.27.0** を使い、2.0 で廃止される API を警告にするパッケージ trait `ComposableArchitecture2Deprecations` を有効にしています（[`Package.swift`](Packages/GitHubFinderKit/Package.swift)）。
 - この trait を有効にした状態で、TCA 由来の非推奨警告が 0 件になる書き方（`scope(_:action:)`、enum スコープ + `@ReducerCaseIgnored`、`inout State` を受け取る `onChange(of:)` など）に揃えています。移行内容は公式の [Migrating to 1.25](https://swiftpackageindex.com/pointfreeco/swift-composable-architecture/main/documentation/composablearchitecture/migratingto1.25) を参照してください。
 
 ## 技術スタック
@@ -12,7 +12,7 @@ GitHubのリポジトリをキーワードで検索し、お気に入りに保�
 | 項目 | 選定 |
 |------|------|
 | UI | SwiftUI |
-| 状態管理 | The Composable Architecture 1.26.2（`@Reducer` + `@ObservableState`） |
+| 状態管理 | The Composable Architecture 1.27.0（`@Reducer` + `@ObservableState`） |
 | 永続化 | SwiftData（App Group 共有コンテナ） |
 | ネットワーク | URLSession (async/await) |
 | DI | swift-dependencies（`@DependencyClient` + `@Dependency`） |
