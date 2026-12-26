@@ -40,7 +40,7 @@ public struct SearchFeature: Sendable {
         var items: [RepositoryEntity] = []
         var currentPage = 1
         var hasNextPage = false
-        /// 直近に検索を開始したクエリ。同じクエリでの再実行（タブ復帰時など）を避けるために保持する。
+        /// 直近に検索を開始したクエリ（前後の空白を除いたもの）。同じクエリでの再実行（タブ復帰時など）を避けるために保持する。
         /// 完了しなかった検索（キャンセル・失敗）では nil に戻す
         var lastSearchedQuery: String?
         /// 1 ページ目の検索を実行中か（キャンセルされた検索は次の検索かリセットまで true のまま残る）
@@ -67,8 +67,13 @@ public struct SearchFeature: Sendable {
             return lastSearchedQuery == nil ? .idle : .empty
         }
 
+        /// 検索に使う検索語。前後の空白だけが違う入力は同じ検索として扱う
+        var trimmedSearchQuery: String {
+            searchQuery.trimmingCharacters(in: .whitespaces)
+        }
+
         var isSearchQueryBlank: Bool {
-            searchQuery.trimmingCharacters(in: .whitespaces).isEmpty
+            trimmedSearchQuery.isEmpty
         }
     }
 
@@ -151,7 +156,7 @@ public struct SearchFeature: Sendable {
                       !state.isLoadingMore
                 else { return .none }
                 state.isLoadingMore = true
-                return .run { [query = state.searchQuery, page = state.currentPage + 1] send in
+                return .run { [query = state.trimmedSearchQuery, page = state.currentPage + 1] send in
                     do {
                         let result = try await searchClient.search(query, page)
                         await send(.internal(.loadMoreResponse(result, page: page)))
@@ -261,8 +266,10 @@ public struct SearchFeature: Sendable {
 
     /// 検索バーの入力が変わったときの処理。空クエリは即リセットし、それ以外は 500ms の無入力を待つ（debounce）
     private func searchQueryChanged(_ state: inout State) -> Effect<Action> {
-        // 入力の変化は実行中の検索をキャンセルする。完了しなかった検索は「検索済み」にしない
         if state.isSearching {
+            // 前後の空白だけの変化なら、実行中の検索をそのまま続ける
+            guard state.trimmedSearchQuery != state.lastSearchedQuery else { return .none }
+            // それ以外の変化は実行中の検索をキャンセルする。完了しなかった検索は「検索済み」にしない
             state.lastSearchedQuery = nil
         }
         guard !state.isSearchQueryBlank else {
@@ -284,7 +291,7 @@ public struct SearchFeature: Sendable {
 
     /// 現在のクエリが未検索なら検索する。空クエリと、検索済み（または検索中）と同じクエリでは何もしない
     private func searchIfNeeded(_ state: inout State) -> Effect<Action> {
-        guard !state.isSearchQueryBlank, state.searchQuery != state.lastSearchedQuery else { return .none }
+        guard !state.isSearchQueryBlank, state.trimmedSearchQuery != state.lastSearchedQuery else { return .none }
         return performSearch(&state)
     }
 
@@ -294,11 +301,11 @@ public struct SearchFeature: Sendable {
         state.currentPage = 1
         state.items = []
         state.isLoadingMore = false
-        state.lastSearchedQuery = state.searchQuery
+        state.lastSearchedQuery = state.trimmedSearchQuery
 
         return .merge(
             .cancel(id: CancelID.loadMore),
-            .run { [query = state.searchQuery] send in
+            .run { [query = state.trimmedSearchQuery] send in
                 Logger.search.info("Search started: query=\(query, privacy: .public), page=1")
                 do {
                     let result = try await searchClient.search(query, 1)
