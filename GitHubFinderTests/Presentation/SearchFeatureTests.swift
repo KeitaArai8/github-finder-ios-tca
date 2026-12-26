@@ -604,6 +604,52 @@ struct SearchFeatureTests {
         await store.finish()
     }
 
+    @Test("検索語を書き換えた直後に末尾の行が表示されても、表示中の一覧と同じ検索語の次ページが追加される")
+    func rowAppearedAfterQueryChangeLoadsNextPageOfDisplayedResults() async {
+        // Arrange: "swift" の1ページ目を表示中。2ページ目の結果を返す検索クライアント（呼び出し引数を記録する）
+        let page1Repository = TestData.makeRepository(id: 1)
+        let page2Repository = TestData.makeRepository(id: 2)
+        let clock = TestClock()
+        let searchCalls = LockIsolated<[SearchCall]>([])
+        var state = SearchFeature.State(favorites: Shared(value: []))
+        state.searchQuery = "swift"
+        state.lastSearchedQuery = "swift"
+        state.items = [page1Repository]
+        state.hasNextPage = true
+        let store = TestStore(initialState: state) {
+            SearchFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.searchClient.search = { query, page in
+                searchCalls.withValue { $0.append(SearchCall(query: query, page: page)) }
+                return TestData.makeSearchResult(items: [page2Repository], hasNextPage: false)
+            }
+        }
+
+        // Act: "rust" に書き換え、debounce の 500ms が経過する前に末尾の行が表示され、"swift" に戻して 500ms 待つ
+        await store.send(.view(.binding(.set(\.searchQuery, "rust")))) {
+            $0.searchQuery = "rust"
+        }
+        await store.send(.view(.rowAppeared(id: 1))) {
+            $0.isLoadingMore = true
+        }
+        await store.receive(\.internal.loadMoreResponse) {
+            $0.isLoadingMore = false
+            $0.currentPage = 2
+            $0.items = [page1Repository, page2Repository]
+            $0.hasNextPage = false
+        }
+        await store.send(.view(.binding(.set(\.searchQuery, "swift")))) {
+            $0.searchQuery = "swift"
+        }
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.internal.debounceCompleted)
+
+        // Assert: "rust" ではなく "swift" の 2 ページ目だけが検索されている
+        #expect(searchCalls.value == [SearchCall(query: "swift", page: 2)])
+        await store.finish()
+    }
+
     @Test("ページ追加読み込み失敗時に既存データが維持される")
     func loadMoreFailureKeepsExistingData() async {
         // Arrange: 次ページありの1ページ目を表示中。2ページ目で通信エラーを投げる検索クライアント
