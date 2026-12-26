@@ -1,6 +1,7 @@
 ---
 name: defacto-check
 description: 公式 defacto reference (Apple docs / Google docs / NiA / 各種 Releases) を巡回し、前回スナップショットからの差分を検出する。検出した変更は GitHub Issue として自動起票し、本 repo の実装メンテナンスを促す。手動実行型 (Phase 1)。`/defacto-check`、`/defacto-check --dry-run`、`/defacto-check --source=apple-swiftui` などで使用する。
+disable-model-invocation: true
 ---
 
 # /defacto-check — 公式 defacto 自動追従ハーネス (Phase 1)
