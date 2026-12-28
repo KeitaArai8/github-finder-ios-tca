@@ -53,7 +53,7 @@ curl -fsSL --compressed "<url>" \
 
 ## 4. Issue を作る
 
-`breaking` と `migration` は、変更ごとに Issue を作る。`info` は最後の報告にだけ書く。同じ変更の Issue がすでにないかを、`gh issue list --state all --search` で先に確かめる。あれば、閉じていても新しく作らない。閉じた Issue は、対応済みか、対応しないと決めたものだから。
+`breaking` と `migration` は、変更ごとに Issue を作る。`info` は最後の報告にだけ書く。同じ変更の Issue がすでにないかを、`gh issue list --state all --search` で先に確かめる。あれば、閉じていても新しく作らない。閉じた Issue は、対応済みか、対応しないと決めたものだから。ただし、非推奨だったものが削除されたときは、別の変更として新しく作る。
 
 - タイトル: `[defacto-watch] <source-id>: <変更の要約>`
 - ラベル: `defacto-watch`。なければ `gh label create defacto-watch` で作る（ないラベルを指定すると、`gh issue create` が失敗するため）。
