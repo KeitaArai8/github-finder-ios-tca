@@ -3,7 +3,7 @@
 # 各項目の使い方は SKILL.md にある。
 #
 # URL 方針:
-#   developer.apple.com/documentation/... の HTML は JS レンダリングで WebFetch がタイトルしか返さない。
+#   developer.apple.com/documentation/... の HTML は JS で描画されるため、本文を取得できない。
 #   /tutorials/data/documentation/... の `.json` (HTML パスと 1:1 対応) は素の JSON で読めるので、そちらを使う。
 
 sources:
@@ -56,8 +56,8 @@ sources:
   # ===== Swift 言語 / ツールチェーン =====
 
   - id: swift-org-blog
-    name: Swift.org Blog (release announcements)
-    url: https://www.swift.org/blog/
+    name: Swift.org Blog (Atom feed)
+    url: https://www.swift.org/atom.xml
     type: web_doc
     noise_filter:
       keywords: ["Swift 6", Released, "What's new in Swift", "Swift Testing", Concurrency]
