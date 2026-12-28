@@ -32,14 +32,14 @@ disable-model-invocation: true
 set -o pipefail
 curl -fsSL --compressed "<url>" \
   | python3 .claude/skills/defacto-check/extract.py "<キーワード 1>" "<キーワード 2>" \
-  > "<一時フォルダ>/<source-id>.txt"
-diff .claude/skills/defacto-check/state/<source-id>.txt "<一時フォルダ>/<source-id>.txt"
+  > "<一時フォルダ>/<source-id>.txt" \
+  && diff .claude/skills/defacto-check/state/<source-id>.txt "<一時フォルダ>/<source-id>.txt"
 ```
 
 - キーワードには、その source の `noise_filter.keywords` をすべて渡す。
 - 報告するのは、キーワードのどれかを含む変更だけにする（大文字と小文字は区別しない）。`github_releases` と `github_commits` では、読んだ本文と照らし合わせる。
 - 前回の記録がない source は、今の状態を記録するだけで報告しない。比べる相手がなく、既存の内容がすべて変更に見えるため。
-- コマンドが失敗した source は記録を更新せず、最後にエラーとして報告する。`diff` の終了コード 1 は、変更があったことを表すので、失敗ではない。
+- コマンドが失敗した source は記録を更新せず、最後にエラーとして報告する。`diff` が差分を表示して終了コード 1 になるのは、変更があったという意味で、失敗ではない。
 
 ## 3. このリポジトリへの影響を確かめる
 
