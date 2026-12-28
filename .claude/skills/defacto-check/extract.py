@@ -59,11 +59,10 @@ def main():
         items = source.splitlines()
 
     items = [" ".join(item.split()) for item in items]
-    if not any(items):
-        sys.exit("項目が 1 件もない。取得に失敗したか、ページの形式が変わっている")
-    for item in items:
-        if any(keyword in item.lower() for keyword in keywords):
-            print(item)
+    matches = [item for item in items if any(keyword in item.lower() for keyword in keywords)]
+    if not matches:
+        sys.exit("一致する項目が 1 件もない。取得に失敗したか、ページの形式が変わっている")
+    print(*matches, sep="\n")
 
 
 main()
