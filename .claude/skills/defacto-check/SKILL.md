@@ -78,4 +78,4 @@ curl -fsSL --compressed "<url>" \
 
 調べ終えた source ごとに、`state/<source-id>.txt` を今回の内容に置き換える（`--dry-run` では、まだ記録のない source だけ）。Issue の作成に失敗した source は置き換えない。次の実行でもう一度見つけるため。
 
-最後に、調べた件数、作った Issue とすでにあった Issue の URL、`info` の変更、エラーになった source を報告する。新しいリリースやコミットがキーワードに当てはまらなかった source は、その件数だけを書く。
+最後に、調べた件数、作った Issue とすでにあった Issue の URL、`info` の変更、エラーになった source を報告する。キーワードに当てはまらなかった新しいリリースやコミットは、source ごとに件数だけを書く。
