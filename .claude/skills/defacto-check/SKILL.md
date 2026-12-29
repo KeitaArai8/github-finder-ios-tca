@@ -1,6 +1,6 @@
 ---
 name: defacto-check
-description: Xcode と iOS のリリースノート、Swift の公式情報、CI の runner の変更を調べ、前回からの差分のうち、このリポジトリに関係するものを GitHub Issue にする。
+description: Xcode と iOS のリリースノート、Swift の公式情報、TCA のリリース、CI の runner の変更を調べ、前回からの差分のうち、このリポジトリに関係するものを GitHub Issue にする。
 argument-hint: "[--dry-run] [--source=<id>]"
 disable-model-invocation: true
 ---

@@ -113,6 +113,16 @@ sources:
     noise_filter:
       keywords: [breaking, "renamed", deprecat]
 
+  # ===== 外部ライブラリ =====
+  # 新しいバージョンは Dependabot が知らせるため、ここでは非推奨や移行の案内を調べる。
+
+  - id: swift-composable-architecture
+    name: The Composable Architecture Releases
+    repo: pointfreeco/swift-composable-architecture
+    type: github_releases
+    noise_filter:
+      keywords: [deprecat, breaking, migrat, remov, renam, "2.0"]
+
   # ===== CI ランナー (Xcode / simulator の在庫) =====
   # github_commits はパスフィルタ非対応のため、ci.yml が使う runner の README を web_doc で直接監視する。
 

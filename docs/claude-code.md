@@ -11,7 +11,7 @@
 | [CLAUDE.md](../CLAUDE.md) | すべての作業で守ること。コードから分かることは書かない | セッションの開始時 |
 | [.claude/rules/testing.md](../.claude/rules/testing.md) | テストの規約 | 対象の Swift ファイルを開いたとき |
 | [.claude/skills/verify](../.claude/skills/verify/SKILL.md) | アプリを動かして確かめる手順 | アプリのコードを変更したあとと、動作確認を頼んだとき |
-| [.claude/skills/defacto-check](../.claude/skills/defacto-check/SKILL.md) | Xcode、iOS、Swift、CI の runner の変更を調べる手順 | `/defacto-check` を実行したとき |
+| [.claude/skills/defacto-check](../.claude/skills/defacto-check/SKILL.md) | Xcode、iOS、Swift、TCA、CI の runner の変更を調べる手順 | `/defacto-check` を実行したとき |
 | [.claude/settings.json](../.claude/settings.json) | 秘密ファイルの読み取り禁止 | 常に適用される |
 | [REVIEW.md](../REVIEW.md) | レビューで重く見る点と、指摘しない点 | `/code-review` を実行したとき（`main` にある内容が使われる） |
 
